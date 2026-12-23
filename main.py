@@ -1,20 +1,22 @@
-"""Empty-mug text entry; writes entry.txt for the judge."""
+"""A text from the empty mug; entry.txt when an output dir is set."""
 
 import os
+from pathlib import Path
 
-TEXT = "hi. it's your mug. i've been empty since 11 and i just watched you drink water from a bottle like i don't exist. refill me and we're even."
+MESSAGE = (
+    "hi. it's your mug. i've been empty since 11 and i just watched you "
+    "drink water from a bottle like i don't exist. refill me and we're even."
+)
 
 
 def main() -> None:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if not out_dir and os.path.isdir("/output"):
-        out_dir = "/output"
-    if out_dir:
-        os.makedirs(out_dir, exist_ok=True)
-        with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-            f.write(TEXT + "\n")
+    chosen = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    target = Path(chosen) if chosen else Path("/output")
+    if chosen or target.is_dir():
+        target.mkdir(parents=True, exist_ok=True)
+        (target / "entry.txt").write_text(MESSAGE + "\n", encoding="utf-8")
     else:
-        print(TEXT)
+        print(MESSAGE)
 
 
 if __name__ == "__main__":
